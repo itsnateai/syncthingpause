@@ -4,6 +4,20 @@
 
 All notable changes to SyncthingPause (formerly SyncthingTray, renamed at v3.0.0) are documented here.
 
+## v3.3.0 — Unreleased
+
+### Now built on .NET 10
+
+The app now runs on .NET 10, which receives security fixes until November 2028. .NET 8 is no longer supported. The download still includes everything it needs, and your settings and any active pause carry over.
+
+No change to pausing, syncing, menus or settings.
+
+### What's underneath
+
+- **`SyncthingPause.csproj`** — `net8.0-windows` → `net10.0-windows`, System.Management 8.0.0 → 10.0.16, 3.2.18 → 3.3.0.
+- **`SyncthingPause.Tests`** — current MSTest, test SDK and coverlet versions; obsolete `DataTestMethod` replaced with `TestMethod`.
+- **Build and release workflows** — use the .NET 10 SDK.
+
 ## v3.2.18 — 2026-06-05
 
 ### Settings dialog remembers where you left it

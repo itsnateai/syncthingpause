@@ -2,13 +2,13 @@
 
 [![GitHub Release](https://img.shields.io/github/v/release/itsnateai/syncthingpause)](https://github.com/itsnateai/syncthingpause/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![.NET 8](https://img.shields.io/badge/.NET-8.0-purple)](https://dotnet.microsoft.com/)
+[![.NET 10](https://img.shields.io/badge/.NET-10.0-purple)](https://dotnet.microsoft.com/)
 [![Windows](https://img.shields.io/badge/platform-Windows%2010%2F11-0078D6)](https://github.com/itsnateai/syncthingpause)
 [![GitHub Downloads](https://img.shields.io/github/downloads/itsnateai/syncthingpause/total)](https://github.com/itsnateai/syncthingpause/releases)
 
 *Pause Syncthing from your tray. One click. Resume when you're done.*
 
-A lightweight Windows tray companion for [Syncthing](https://syncthing.net/), built with C# (.NET 8 WinForms). Launches Syncthing hidden, shows sync state in the icon, and gives you one-click pause/resume — that's the headline feature; everything else exists to support it.
+A lightweight Windows tray companion for [Syncthing](https://syncthing.net/), built with C# (.NET 10 WinForms). Launches Syncthing hidden, shows sync state in the icon, and gives you one-click pause/resume — that's the headline feature; everything else exists to support it.
 
 > **Renamed from SyncthingTray (v2.x).** v3.0.0 is the same project, refocused around its actual usage pattern (pause when you need bandwidth) and renamed to avoid confusion with [Martchus's Syncthing Tray](https://github.com/Martchus/syncthingtray) (the well-known Qt cross-platform tray app). Existing v2.x installs continue working; see [Migration](#migration-from-syncthingtray-v2x) below.
 
@@ -125,7 +125,7 @@ Syncthing itself is separate — uninstall it via whatever method you used to in
 
 ## Building from Source
 
-Requires [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0).
+Requires [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
 
 ```bash
 dotnet build -c Release
@@ -138,7 +138,7 @@ dotnet test
 dotnet publish SyncthingPause/SyncthingPause.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true
 ```
 
-Output: `SyncthingPause/bin/Release/net8.0-windows/win-x64/publish/SyncthingPause.exe`
+Output: `SyncthingPause/bin/Release/net10.0-windows/win-x64/publish/SyncthingPause.exe`
 
 ## Supporting This Project
 

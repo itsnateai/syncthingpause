@@ -10,7 +10,7 @@ namespace SyncthingPause.Tests;
 [TestClass]
 public class UncPathDetectionTests
 {
-    [DataTestMethod]
+    [TestMethod]
     [DataRow(@"\\server\share", DisplayName = "UNC backslash-backslash")]
     [DataRow("//server/share", DisplayName = "UNC forward-forward")]
     [DataRow(@"\/server\share", DisplayName = "UNC back-forward mixed")]
@@ -22,7 +22,7 @@ public class UncPathDetectionTests
             $"Expected '{path}' to be classified as UNC.");
     }
 
-    [DataTestMethod]
+    [TestMethod]
     [DataRow(@"C:\Users\Tester\Syncthing", DisplayName = "Valid local drive-letter path")]
     [DataRow(@"D:\", DisplayName = "Drive root")]
     [DataRow("relative/path", DisplayName = "Relative forward-slash (not UNC)")]
