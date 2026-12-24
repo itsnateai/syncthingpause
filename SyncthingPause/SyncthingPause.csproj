@@ -2,11 +2,11 @@
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net8.0-windows</TargetFramework>
+    <TargetFramework>net10.0-windows</TargetFramework>
     <UseWindowsForms>true</UseWindowsForms>
     <ApplicationIcon>Resources\sync.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Version>3.2.18</Version>
+    <Version>3.3.0</Version>
     <AssemblyName>SyncthingPause</AssemblyName>
     <RootNamespace>SyncthingPause</RootNamespace>
     <Nullable>enable</Nullable>
@@ -25,7 +25,7 @@
 
   <!-- Publish profile for the single-exe release. Embeds native runtime DLLs so
        they aren't dropped next to the exe in the user's install dir (DLL-hijack
-       surface). Compression halves the file size on .NET 8. These only apply to
+       surface). Compression halves the file size. These only apply to
        `dotnet publish`, not `dotnet build`. -->
   <PropertyGroup Condition="'$(PublishSingleFile)' == 'true'">
     <SelfContained>true</SelfContained>
@@ -36,7 +36,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="System.Management" Version="8.0.0" />
+    <PackageReference Include="System.Management" Version="10.0.16" />
   </ItemGroup>
 
   <ItemGroup>
