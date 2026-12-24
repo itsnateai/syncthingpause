@@ -16,6 +16,18 @@ internal sealed class SyncthingApi : IDisposable
     private static readonly Encoding Utf8NoBom = new UTF8Encoding(false);
     private bool _disposed;
 
+    // Applied when a caller doesn't pass timeoutMs.
+    private const int DefaultTimeoutMs = 5000;
+
+    // POST /rest/system/upgrade only answers after Syncthing has downloaded the whole
+    // release (~15 MB), so it needs minutes on a slow connection, not seconds.
+    internal const int UpgradeTimeoutMs = 10 * 60_000;
+
+    // True when the most recent request failed in the TLS handshake. Syncthing 2.2.1+
+    // only accepts TLS 1.3, which Windows 10 doesn't support.
+    private volatile bool _lastFailureWasTls;
+    public bool LastFailureWasTls => _lastFailureWasTls;
+
     // Log-flood guard: during a Syncthing restart the UI-thread + 10s poll-tick can
     // fire 2-4 HTTP calls per tick. Without dedupe, a recurring unknown exception type
     // would log at the full fire rate (~360/hr). We dedupe per-type with a 60s window:
@@ -34,7 +46,10 @@ internal sealed class SyncthingApi : IDisposable
         };
         _http = new HttpClient(handler)
         {
-            Timeout = TimeSpan.FromSeconds(5),
+            // Timeouts are per request (see DoRequest). HttpClient applies the SHORTER of
+            // this and the request's own token, so a finite value here would silently cap
+            // every longer timeoutMs.
+            Timeout = Timeout.InfiniteTimeSpan,
         };
     }
 
@@ -121,24 +136,15 @@ internal sealed class SyncthingApi : IDisposable
             if (body is not null)
                 request.Content = new StringContent(body, Utf8NoBom, "application/json");
 
-            HttpResponseMessage response;
-            if (timeoutMs is int t && t > 0)
+            using var cts = new CancellationTokenSource(timeoutMs is int t && t > 0 ? t : DefaultTimeoutMs);
+            using (var response = _http.Send(request, cts.Token))
             {
-                using var cts = new CancellationTokenSource(t);
-                response = _http.Send(request, cts.Token);
-            }
-            else
-            {
-                response = _http.Send(request);
-            }
-
-            using (response)
-            {
+                _lastFailureWasTls = false;
                 // Fully synchronous body read — no Task, no SynchronizationContext
                 // capture, no sync-over-async deadlock surface on the WinForms UI
                 // thread. HttpClient buffers the content by default (Send returns
                 // after headers-AND-body) so this is a fast MemoryStream drain.
-                // HttpClient.Timeout (5s) remains the ceiling for the whole request.
+                // The token above remains the ceiling for the whole request.
                 using var stream = response.Content.ReadAsStream();
                 using var reader = new StreamReader(stream);
                 var responseBody = reader.ReadToEnd();
@@ -151,10 +157,12 @@ internal sealed class SyncthingApi : IDisposable
         }
         catch (OperationCanceledException)
         {
+            _lastFailureWasTls = false;
             return (-1, string.Empty);
         }
-        catch (HttpRequestException)
+        catch (HttpRequestException ex)
         {
+            _lastFailureWasTls = ex.HttpRequestError == HttpRequestError.SecureConnectionError;
             return (-1, string.Empty);
         }
         catch (Exception ex)
@@ -162,6 +170,21 @@ internal sealed class SyncthingApi : IDisposable
             WarnRateLimited(ex, method, endpoint);
             return (-1, string.Empty);
         }
+    }
+
+    /// <summary>
+    /// Short text for a failed request. Names the HTTPS problem when there is one,
+    /// because "HTTP -1" gives the user nothing to act on.
+    /// </summary>
+    public string DescribeFailure(int status) =>
+        DescribeFailure(status, _lastFailureWasTls, OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22000));
+
+    internal static string DescribeFailure(int status, bool tlsFailure, bool osHasTls13)
+    {
+        if (status >= 0 || !tlsFailure) return $"HTTP {status}";
+        return osHasTls13
+            ? "HTTPS connection failed"
+            : "HTTPS failed \u2014 Syncthing 2.2.1+ needs Windows 11 for HTTPS";
     }
 
     private static void WarnRateLimited(Exception ex, HttpMethod method, string endpoint)

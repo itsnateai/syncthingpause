@@ -4,6 +4,23 @@
 
 All notable changes to SyncthingPause (formerly SyncthingTray, renamed at v3.0.0) are documented here.
 
+## v3.3.1 — 2026-12-24
+
+### Fixes for current Syncthing versions
+
+- **Pausing one folder no longer resets its other settings.** On Syncthing 1.30 to 2.1.1, the per-folder Pause/Resume button could set that folder's rescan interval, file watching and version cleanup interval back to defaults. This was a Syncthing bug, fixed in 2.1.2; SyncthingPause now avoids it on every version. If you customized those settings and used the button, check them once. The main Pause/Resume was never affected.
+- **Upgrading Syncthing no longer shows a false error.** Syncthing downloads the whole update before it replies, and SyncthingPause gave up after 5 seconds with "Could not reach Syncthing daemon". It now waits up to 10 minutes and says that it is downloading.
+- **"Paused" is shown while paused.** The menu and tooltip could say "Syncing" with everything paused.
+- **Slow PCs get the full time to pause or resume.** The intended 30-second limit was being cut to 5.
+- **Clearer message when HTTPS fails.** Syncthing 2.2.1 and later need TLS 1.3 for an HTTPS Web UI, which Windows 10 doesn't support. The default `http://` address is not affected. See Requirements in the README.
+
+### What's underneath
+
+- **`SyncthingApi.cs`** — `HttpClient.Timeout` is now infinite and every request has its own limit (5 s default); new `LastFailureWasTls` and `DescribeFailure`.
+- **`TrayApplicationContext.cs`** — `TogglePauseFolder` uses `ApplyConfigPause` instead of PATCH; config writes are serialized; `IsSyncing` handles Syncthing's 0% answer when no folder is active; one upgrade request at a time.
+- **`SyncthingUpdateDialog.cs`** — 10-minute limit and a "Downloading update..." status.
+- **`SyncthingPause.csproj`** — 3.3.0 → 3.3.1.
+
 ## v3.3.0 — 2026-12-24
 
 ### Now built on .NET 10
