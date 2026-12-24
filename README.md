@@ -3,7 +3,7 @@
 [![GitHub Release](https://img.shields.io/github/v/release/itsnateai/syncthingpause)](https://github.com/itsnateai/syncthingpause/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![.NET 10](https://img.shields.io/badge/.NET-10.0-purple)](https://dotnet.microsoft.com/)
-[![Windows](https://img.shields.io/badge/platform-Windows%2010%2F11-0078D6)](https://github.com/itsnateai/syncthingpause)
+[![Windows](https://img.shields.io/badge/platform-Windows%2011-0078D6)](https://github.com/itsnateai/syncthingpause)
 [![GitHub Downloads](https://img.shields.io/github/downloads/itsnateai/syncthingpause/total)](https://github.com/itsnateai/syncthingpause/releases)
 
 *Pause Syncthing from your tray. One click. Resume when you're done.*
@@ -65,9 +65,8 @@ Releases publish a `SHA256SUMS` file alongside the exe. The in-app **Update** bu
 
 ## Requirements
 
-- Windows 10/11
+- Windows 11
 - [Syncthing](https://github.com/syncthing/syncthing/releases) — download `syncthing-windows-amd64-*.zip` and extract `syncthing.exe`
-- **Windows 10 with HTTPS:** Syncthing 2.2.1 and later only accept TLS 1.3 for the Web UI, which Windows 10 doesn't support. If you turned on *Use HTTPS for GUI* in Syncthing, turn it off and use an `http://` Web UI address. The default (`http://localhost:8384`) is not affected.
 
 > **Note:** This is a lightweight alternative to [Martchus's Syncthing Tray](https://github.com/Martchus/syncthingtray) (Qt-based, ~80 MB) — that one's the established cross-platform Syncthing tray app with built-in file browser and embedded web view. SyncthingPause focuses on the single thing most users actually open the tray for: pausing Syncthing when you need bandwidth.
 
