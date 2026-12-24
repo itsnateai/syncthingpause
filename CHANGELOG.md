@@ -4,6 +4,17 @@
 
 All notable changes to SyncthingPause (formerly SyncthingTray, renamed at v3.0.0) are documented here.
 
+## v3.3.2 — Unreleased
+
+### Update windows scale properly
+
+- **The two update windows now fill their frame at 125%, 150% and higher display scaling.** The frame grew but the text, progress bar and buttons kept their 100% size and position. Nothing changes at 100%.
+
+### What's underneath
+
+- **`SyncthingUpdateDialog.cs`, `UpdateDialog.cs`** — layout is suspended until all controls are added, so automatic scaling includes them.
+- **`SyncthingPause.csproj`** — 3.3.1 → 3.3.2.
+
 ## v3.3.1 — 2026-12-24
 
 ### Fixes for current Syncthing versions

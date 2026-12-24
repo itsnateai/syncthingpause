@@ -101,6 +101,10 @@ internal sealed class SyncthingUpdateDialog : Form
         _runningKnown = !string.IsNullOrWhiteSpace(_runningBefore)
             && !string.Equals(_runningBefore, UnknownVersionSentinel, StringComparison.OrdinalIgnoreCase);
 
+        // Hold layout until every control is added (ResumeLayout below). Otherwise setting
+        // AutoScaleMode scales the still-empty form at once, and the controls added afterwards
+        // keep their 96-DPI bounds inside a 150% window.
+        SuspendLayout();
         Text = "Syncthing — Update";
         // Same chrome conventions as UpdateDialog / SettingsForm / HelpForm:
         // FixedDialog (full X button, not the cramped tool-window caption),
@@ -211,6 +215,9 @@ internal sealed class SyncthingUpdateDialog : Form
         // Esc → Cancel button. WinForms needs CancelButton wired explicitly;
         // setting DialogResult on the button alone doesn't bind Esc.
         CancelButton = _btnCancel;
+
+        ResumeLayout(false);
+        PerformLayout();
 
         _marqueeTimer = new System.Windows.Forms.Timer { Interval = 30 };
         _marqueeTimer.Tick += (_, _) =>

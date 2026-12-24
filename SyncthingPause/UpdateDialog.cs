@@ -80,6 +80,10 @@ internal sealed class UpdateDialog : Form
 
     public UpdateDialog()
     {
+        // Hold layout until every control is added (ResumeLayout below). Otherwise setting
+        // AutoScaleMode scales the still-empty form at once, and the controls added afterwards
+        // keep their 96-DPI bounds inside a 150% window.
+        SuspendLayout();
         Text = $"{AppName} — Update";
         // FixedDialog (not FixedToolWindow) + ShowIcon=false matches the chrome
         // used by SettingsForm and HelpForm — a standard full-size Windows X
@@ -218,6 +222,9 @@ internal sealed class UpdateDialog : Form
         // Esc closes the dialog (was never wired — CancelButton is the form-level
         // property WinForms needs for Esc to actually fire Cancel).
         CancelButton = _btnCancel;
+
+        ResumeLayout(false);
+        PerformLayout();
 
         _marqueeTimer = new System.Windows.Forms.Timer { Interval = 30 };
         _marqueeTimer.Tick += (_, _) =>
