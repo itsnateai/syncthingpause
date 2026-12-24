@@ -4,7 +4,7 @@
 
 All notable changes to SyncthingPause (formerly SyncthingTray, renamed at v3.0.0) are documented here.
 
-## v3.3.2 — Unreleased
+## v3.3.2 — 2026-12-24
 
 ### Update windows scale properly
 
