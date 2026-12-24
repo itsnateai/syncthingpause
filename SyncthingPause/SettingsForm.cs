@@ -796,7 +796,7 @@ internal sealed class SettingsForm : Form
                 var (status, _) = _api.Get("/rest/system/status");
                 results += status == 200
                     ? "\u2713 API: Connected (HTTP 200)\r\n"
-                    : $"\u2717 API: HTTP {status}\r\n";
+                    : $"\u2717 API: {_api.DescribeFailure(status)}\r\n";
             }
             catch (Exception ex)
             {

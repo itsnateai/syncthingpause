@@ -67,6 +67,7 @@ Releases publish a `SHA256SUMS` file alongside the exe. The in-app **Update** bu
 
 - Windows 10/11
 - [Syncthing](https://github.com/syncthing/syncthing/releases) — download `syncthing-windows-amd64-*.zip` and extract `syncthing.exe`
+- **Windows 10 with HTTPS:** Syncthing 2.2.1 and later only accept TLS 1.3 for the Web UI, which Windows 10 doesn't support. If you turned on *Use HTTPS for GUI* in Syncthing, turn it off and use an `http://` Web UI address. The default (`http://localhost:8384`) is not affected.
 
 > **Note:** This is a lightweight alternative to [Martchus's Syncthing Tray](https://github.com/Martchus/syncthingtray) (Qt-based, ~80 MB) — that one's the established cross-platform Syncthing tray app with built-in file browser and embedded web view. SyncthingPause focuses on the single thing most users actually open the tray for: pausing Syncthing when you need bandwidth.
 

@@ -1064,8 +1064,10 @@ internal sealed class TrayApplicationContext : ApplicationContext
     }
 
     /// <summary>
-    /// v2.3.0 — toggle a single folder's config-level paused state. PATCHes
-    /// /rest/config/folders/&lt;id&gt; with {"paused":bool}. Persistent across daemon
+    /// v2.3.0 — toggle a single folder's config-level paused state. Goes through
+    /// ApplyConfigPause, NOT PATCH /rest/config/folders/&lt;id&gt;: before 2.1.2 Syncthing
+    /// reset the folder's other settings (rescan interval, file watching, versioning
+    /// cleanup) to defaults on any PATCH (syncthing#10389). Persistent across daemon
     /// restart and reboot (lives in Syncthing's config). Idempotent server-side.
     /// Updates _folders cache + rebuilds menu on success so the label flips
     /// immediately without waiting for the next poll. Failure surfaces an OSD.
@@ -1084,21 +1086,13 @@ internal sealed class TrayApplicationContext : ApplicationContext
         }
         _ = Task.Run(() =>
         {
-            int status;
-            try
+            var (_, _, ok) = ApplyConfigPause(
+                targetPaused: newPaused,
+                folderIdFilter: new HashSet<string>(StringComparer.Ordinal) { folderId },
+                deviceIdFilter: new HashSet<string>(StringComparer.Ordinal)); // empty = touch nothing
+            if (!ok)
             {
-                string body = newPaused ? "{\"paused\":true}" : "{\"paused\":false}";
-                status = _api.Patch($"/rest/config/folders/{Uri.EscapeDataString(folderId)}", body).StatusCode;
-            }
-            catch (Exception ex)
-            {
-                TrayLog.Warn($"TogglePauseFolder {folderId}: {ex.Message}");
                 ShowOsd("Folder pause/resume failed", 3000);
-                return;
-            }
-            if (status != 200)
-            {
-                ShowOsd($"Folder pause/resume failed (HTTP {status})", 3000);
                 return;
             }
             // Update cache + rebuild menu on UI thread so the next open shows the
@@ -1254,7 +1248,8 @@ internal sealed class TrayApplicationContext : ApplicationContext
             try
             {
                 string body = newPaused ? "{\"paused\":true}" : "{\"paused\":false}";
-                status = _api.Patch($"/rest/config/devices/{Uri.EscapeDataString(deviceId)}", body).StatusCode;
+                lock (_configWriteLock)
+                    status = _api.Patch($"/rest/config/devices/{Uri.EscapeDataString(deviceId)}", body).StatusCode;
             }
             catch (Exception ex)
             {
@@ -1388,6 +1383,23 @@ internal sealed class TrayApplicationContext : ApplicationContext
         }
     }
 
+    /// <summary>
+    /// Whether a /rest/db/completion answer means data is still outstanding. The
+    /// percentage alone isn't enough: with every folder paused (or none configured)
+    /// Syncthing adds up nothing and reports completion 0, not 100.
+    /// </summary>
+    internal static bool IsSyncing(JsonElement completion)
+    {
+        if (!completion.TryGetProperty("completion", out var pctEl) || !pctEl.TryGetDouble(out double pct))
+            return false;
+        if (Math.Round(pct, 1) >= 100) return false;
+
+        bool nothingCounted =
+            completion.TryGetProperty("globalBytes", out var gEl) && gEl.TryGetInt64(out long global) && global == 0
+            && completion.TryGetProperty("needDeletes", out var dEl) && dEl.TryGetInt64(out long deletes) && deletes == 0;
+        return !nothingCounted;
+    }
+
     private void PollSyncStatusCore()
     {
         bool running = IsSyncthingRunning();
@@ -1424,10 +1436,11 @@ internal sealed class TrayApplicationContext : ApplicationContext
                 if (doc.RootElement.TryGetProperty("completion", out var compEl) && compEl.TryGetDouble(out double pct))
                 {
                     pct = Math.Round(pct, 1);
-                    if (pct >= 100)
+                    if (_paused || !IsSyncing(doc.RootElement))
                     {
                         _syncStatus = _paused ? "paused" : "idle";
                         _syncDetail = _paused ? "Paused" : "";
+                        _lastPct = -1; // so the next sync rewrites the detail even at the same %
                     }
                     else
                     {
@@ -1448,7 +1461,7 @@ internal sealed class TrayApplicationContext : ApplicationContext
             else
             {
                 _syncStatus = "error";
-                _syncDetail = $"API HTTP {status}";
+                _syncDetail = $"API {_api.DescribeFailure(status)}";
             }
         }
         catch
@@ -1936,21 +1949,36 @@ internal sealed class TrayApplicationContext : ApplicationContext
         });
     }
 
+    // The upgrade POST can take minutes (Syncthing downloads before answering), so a
+    // second click must not send another one.
+    private volatile bool _upgradeInFlight;
+
     private void DoUpdate()
     {
         if (_updateAvailable.Length == 0) return;
+        if (_upgradeInFlight)
+        {
+            ShowOsd("Syncthing is still downloading the update...", 3000);
+            return;
+        }
+        _upgradeInFlight = true;
+        ShowOsd($"Downloading Syncthing {_updateAvailable}...", 5000);
         _ = Task.Run(() =>
         {
             int status;
             try
             {
-                status = _api.Post("/rest/system/upgrade").StatusCode;
+                status = _api.Post("/rest/system/upgrade", timeoutMs: SyncthingApi.UpgradeTimeoutMs).StatusCode;
             }
             catch (Exception ex)
             {
                 TrayLog.Warn("DoUpdate POST threw: " + ex.Message);
                 ShowOsd("Upgrade request failed", 5000);
                 return;
+            }
+            finally
+            {
+                _upgradeInFlight = false;
             }
             if (status == 200)
             {
@@ -2928,18 +2956,32 @@ internal sealed class TrayApplicationContext : ApplicationContext
         HashSet<string>? folderIdFilter = null,
         HashSet<string>? deviceIdFilter = null)
     {
-        var flippedFolders = new List<string>();
-        var flippedDevices = new List<string>();
         if (string.IsNullOrEmpty(_config.ApiKey))
         {
             TrayLog.Warn("ApplyConfigPause: no API key configured.");
-            return (flippedFolders, flippedDevices, false);
+            return ([], [], false);
         }
+        lock (_configWriteLock)
+            return ApplyConfigPause(_api, targetPaused, folderIdFilter, deviceIdFilter);
+    }
+
+    // GET-then-PUT of the whole config isn't atomic: two quick clicks would each read
+    // the old config and the second PUT would undo the first. Pool threads only.
+    private readonly object _configWriteLock = new();
+
+    internal static (List<string> FlippedFolders, List<string> FlippedDevices, bool Ok) ApplyConfigPause(
+        SyncthingApi api,
+        bool targetPaused,
+        HashSet<string>? folderIdFilter,
+        HashSet<string>? deviceIdFilter)
+    {
+        var flippedFolders = new List<string>();
+        var flippedDevices = new List<string>();
         try
         {
-            // 8s GET — slow disk + large config still under HttpClient's 5s default
-            // could spuriously fail on some users, so override.
-            var (gs, body) = _api.Get("/rest/config", timeoutMs: 8000);
+            // 8s GET — slow disk + large config could spuriously fail at the 5s
+            // default for some users, so override.
+            var (gs, body) = api.Get("/rest/config", timeoutMs: 8000);
             if (gs != 200 || string.IsNullOrEmpty(body))
             {
                 TrayLog.Warn($"ApplyConfigPause: GET /rest/config returned HTTP {gs}.");
@@ -2994,7 +3036,7 @@ internal sealed class TrayApplicationContext : ApplicationContext
             string newBody = root.ToJsonString();
             // 30s ceiling for PUT — Syncthing reapplies config + may rebuild folder
             // ignore caches; on machines with many folders this can take seconds.
-            var (ps, _) = _api.Put("/rest/config", newBody, timeoutMs: 30_000);
+            var (ps, _) = api.Put("/rest/config", newBody, timeoutMs: 30_000);
             if (ps != 200)
             {
                 TrayLog.Warn($"ApplyConfigPause: PUT /rest/config returned HTTP {ps}.");

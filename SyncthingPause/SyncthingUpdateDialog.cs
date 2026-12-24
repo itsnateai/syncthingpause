@@ -79,8 +79,8 @@ internal sealed class SyncthingUpdateDialog : Form
     private static readonly Color ProgressBg = Theme.EditBg;
     private static readonly Color ProgressFg = Theme.AccentGreen;
 
-    // 60s ceiling on the post-POST poll. Syncthing's self-restart usually finishes
-    // in ~5-15s; 60s tolerates a slow download on a constrained connection. After
+    // 60s ceiling on the post-POST poll. The download is already done by the time the
+    // POST answers, and Syncthing's self-restart usually finishes in ~5-15s. After
     // that we surface the "didn't come back" warning rather than spin forever.
     private static readonly TimeSpan PollTimeout = TimeSpan.FromSeconds(60);
     private static readonly TimeSpan PollInterval = TimeSpan.FromSeconds(1);
@@ -244,18 +244,21 @@ internal sealed class SyncthingUpdateDialog : Form
         _busy = true;
         _btnAction.Enabled = false;
         _btnAction.Visible = false;
-        _lblStatus.Text = "Requesting upgrade...";
+        // Syncthing downloads the release before it answers the POST, so this is
+        // the longest step on a slow connection.
+        _lblStatus.Text = "Downloading update...";
+        _lblDetail.Text = "This can take a few minutes on a slow connection.";
         _progressOuter.Visible = true;
         _marqueeTimer.Start();
         TrayLog.Info($"Syncthing upgrade requested: {_runningBefore} -> {_latest}");
 
         // POST runs off the UI thread — the SyncthingApi client is synchronous and
-        // we don't want to freeze the dialog during the 5s timeout. Task.Run is
+        // we don't want to freeze the dialog during the download. Task.Run is
         // fine here: no shared mutable state captured, return type is value-typed.
         int postStatus;
         try
         {
-            postStatus = await Task.Run(() => _api.Post("/rest/system/upgrade").StatusCode);
+            postStatus = await Task.Run(() => _api.Post("/rest/system/upgrade", timeoutMs: SyncthingApi.UpgradeTimeoutMs).StatusCode);
         }
         catch (Exception ex)
         {
