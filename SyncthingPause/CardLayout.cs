@@ -147,7 +147,7 @@ internal sealed class CardStack
             ColumnCount = 1,
             BackColor = Theme.Bg,
             Margin = Padding.Empty,
-            Padding = new Padding(8, 6, 8, 6),
+            Padding = new Padding(8, 6, 8, 0),
         };
         _stack.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
 

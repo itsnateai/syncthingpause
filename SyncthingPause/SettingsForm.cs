@@ -724,6 +724,23 @@ internal sealed class SettingsForm : Form
             top.Controls.Add(b);
         }
 
+        var lnkCoffee = new LinkLabel
+        {
+            Text = "Buy me a coffee",
+            AutoSize = true,
+            Anchor = AnchorStyles.None, // centred on its own row
+            LinkColor = Theme.AccentBlue,
+            ActiveLinkColor = Theme.AccentBlue,
+            VisitedLinkColor = Theme.AccentBlue,
+            BackColor = Theme.Bg,
+            Margin = new Padding(3, 0, 3, 6),
+        };
+        lnkCoffee.LinkClicked += (_, _) =>
+        {
+            // nosemgrep: gitlab.security_code_scan.SCS0001-1 -- URL is a string literal, zero user input
+            using var p = Process.Start(new ProcessStartInfo("https://buymeacoffee.com/itsnateai") { UseShellExecute = true });
+        };
+
         var btnSave = _btnSave = Fields.Primary("Save");
         btnSave.Click += OnSave;
         var btnApply = _btnApply = Fields.Button("Apply");
@@ -738,21 +755,23 @@ internal sealed class SettingsForm : Form
         var footer = new TableLayoutPanel
         {
             ColumnCount = 1,
-            RowCount = 2,
+            RowCount = 3,
             AutoSize = true,
             AutoSizeMode = AutoSizeMode.GrowAndShrink,
             BackColor = Theme.Bg,
-            Padding = new Padding(8, 4, 8, 6),
+            Padding = new Padding(8, 0, 8, 6),
             Margin = Padding.Empty,
         };
         footer.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
         footer.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         footer.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-        footer.Controls.Add(top, 0, 0);
+        footer.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        footer.Controls.Add(lnkCoffee, 0, 0);
+        footer.Controls.Add(top, 0, 1);
         // Save / Apply / Cancel spread evenly across the row — each centred in an equal third,
         // so the gaps before / between / after are equal (Bars.Split hugged all three to the
         // right edge, leaving the left two-thirds empty).
-        footer.Controls.Add(Bars.Distribute(btnSave, btnApply, btnCancel), 0, 1);
+        footer.Controls.Add(Bars.Distribute(btnSave, btnApply, btnCancel), 0, 2);
         stack.SetFooter(footer);
 
         AcceptButton = btnSave;

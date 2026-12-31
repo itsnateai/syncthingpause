@@ -123,9 +123,27 @@ github.com/itsnateai/syncthingpause";
             Font = labelFont,
             ForeColor = FgColor,
             AutoSize = true,
-            Margin = new Padding(0, 0, 0, 8),
         };
-        root.Controls.Add(lblTitle, 0, 0);
+
+        // Link beside the title: the button row below has no width left for a fourth button.
+        var lnkCoffee = new LinkLabel
+        {
+            Text = "Buy me a coffee",
+            AutoSize = true,
+            LinkBehavior = LinkBehavior.HoverUnderline,
+            LinkColor = HeaderColor,
+            ActiveLinkColor = HeaderColor,
+            VisitedLinkColor = HeaderColor,
+            BackColor = BgColor,
+        };
+        lnkCoffee.LinkClicked += (_, _) =>
+        {
+            // nosemgrep: gitlab.security_code_scan.SCS0001-1 -- URL is a string literal, zero user input
+            using var p = Process.Start(new ProcessStartInfo("https://buymeacoffee.com/itsnateai") { UseShellExecute = true });
+        };
+        var titleRow = Bars.Split(new Control[] { lblTitle }, new Control[] { lnkCoffee });
+        titleRow.Margin = new Padding(0, 0, 0, 8);
+        root.Controls.Add(titleRow, 0, 0);
 
         var textBox = new RichTextBox
         {

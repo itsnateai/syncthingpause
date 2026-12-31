@@ -4,6 +4,11 @@
 
 All notable changes to SyncthingPause (formerly SyncthingTray, renamed at v3.0.0) are documented here.
 
+## v3.3.3 — 2026-12-31
+
+### Fixed
+- **Buy Me a Coffee link was bad 🙃** Updated, and added a link to the Settings and Help pages. Fuel for Claude is appreciated <3 ~
+
 ## v3.3.2 — 2026-12-24
 
 ### Update windows scale properly
