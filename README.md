@@ -8,6 +8,8 @@
 
 *Pause Syncthing from your tray. One click. Resume when you're done.*
 
+**Try it in your browser:** [itsnateai.github.io](https://itsnateai.github.io/#syncthingpause)
+
 A lightweight Windows tray companion for [Syncthing](https://syncthing.net/), built with C# (.NET 10 WinForms). Launches Syncthing hidden, shows sync state in the icon, and gives you one-click pause/resume — that's the headline feature; everything else exists to support it.
 
 > **Renamed from SyncthingTray (v2.x).** v3.0.0 is the same project, refocused around its actual usage pattern (pause when you need bandwidth) and renamed to avoid confusion with [Martchus's Syncthing Tray](https://github.com/Martchus/syncthingtray) (the well-known Qt cross-platform tray app). Existing v2.x installs continue working; see [Migration](#migration-from-syncthingtray-v2x) below.
