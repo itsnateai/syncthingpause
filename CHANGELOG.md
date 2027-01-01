@@ -4,6 +4,16 @@
 
 All notable changes to SyncthingPause (formerly SyncthingTray, renamed at v3.0.0) are documented here.
 
+## v3.3.5 — Unreleased
+
+### Fixed
+- **Open Folder always opens the folder.** If a program with the same name sat next to the folder, Windows could start that program instead.
+
+### What's underneath
+
+- **`TrayApplicationContext.cs`**: the folder path ends with a separator before it goes to Windows.
+- **`SyncthingPause.csproj`**: 3.3.4 → 3.3.5.
+
 ## v3.3.4 — 2027-01-01
 
 ### Changed

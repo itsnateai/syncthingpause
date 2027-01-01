@@ -2149,6 +2149,13 @@ internal sealed class TrayApplicationContext : ApplicationContext
             && (path[1] == '\\' || path[1] == '/');
     }
 
+    /// <summary>
+    /// Ends a folder path with a separator before it goes to the shell. Without one, Windows runs
+    /// <c>Photos.exe</c> (or .bat, .cmd, .com) next to the folder instead of opening <c>Photos</c>.
+    /// </summary>
+    internal static string FolderPathForShell(string path)
+        => Path.EndsInDirectorySeparator(path) ? path : path + Path.DirectorySeparatorChar;
+
     private void OpenFolder(string path)
     {
         // Reject UNC, URI schemes (ms-settings:, shell:appsfolder\..., etc.),
@@ -2184,8 +2191,8 @@ internal sealed class TrayApplicationContext : ApplicationContext
         {
             try
             {
-                // nosemgrep: gitlab.security_code_scan.SCS0001-1 -- path is defense-in-depth validated at lines 1445-1453: rejects UNC, URI schemes (ms-settings:, shell:appsfolder:...), and non-fully-qualified paths before reaching the shell
-                using var p = Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
+                // nosemgrep: gitlab.security_code_scan.SCS0001-1 -- path is an existing local folder (checked above: no UNC, no URI scheme, fully qualified), and FolderPathForShell makes the shell open it as a folder
+                using var p = Process.Start(new ProcessStartInfo(FolderPathForShell(path)) { UseShellExecute = true });
             }
             catch (Exception ex)
             {
