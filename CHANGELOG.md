@@ -10,7 +10,6 @@ All notable changes to SyncthingPause (formerly SyncthingTray, renamed at v3.0.0
 - **New icon**, drawn for this app: two arrows, each starting from a dot.
 
 ### Fixed
-- **Other Syncthing Tray apps are left alone.** SyncthingPause used to be called SyncthingTray, and it closed any program with that name at every start, including [Martchus's Syncthing Tray](https://github.com/Martchus/syncthingtray). It also removed any startup shortcut with that name. Now it only does this to its own old version. Sorry if it closed yours.
 - **Settings opens in the middle of the screen.** At 150% display scaling, Save and Apply could open below the taskbar.
 - **Long tray messages are shown in full.** Above 100% scaling the last line could be cut off.
 
