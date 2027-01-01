@@ -556,7 +556,7 @@ If you've been seeing layout artifacts on a non-primary laptop (Surface, ThinkPa
 
 ### Renamed: SyncthingTray → SyncthingPause
 
-To avoid confusion with [Martchus's Syncthing Tray](https://github.com/Martchus/syncthingtray) (the well-known Qt cross-platform Syncthing tray app, in the ecosystem since ~2016), v3.0.0 ships under a new name that better reflects the project's actual usage pattern: pausing Syncthing when you need bandwidth.
+v3.0.0 ships under a new name that better reflects the project's actual usage pattern: pausing Syncthing when you need bandwidth.
 
 **The code is the same** — same C# .NET 8 WinForms tray companion, same dark-theme UI, same per-folder/per-device pause, same self-update flow. Only the brand changed.
 

@@ -12,7 +12,7 @@
 
 A lightweight Windows tray companion for [Syncthing](https://syncthing.net/), built with C# (.NET 10 WinForms). Launches Syncthing hidden, shows sync state in the icon, and gives you one-click pause/resume — that's the headline feature; everything else exists to support it.
 
-> **Renamed from SyncthingTray (v2.x).** v3.0.0 is the same project, refocused around its actual usage pattern (pause when you need bandwidth) and renamed to avoid confusion with [Martchus's Syncthing Tray](https://github.com/Martchus/syncthingtray) (the well-known Qt cross-platform tray app). Existing v2.x installs continue working; see [Migration](#migration-from-syncthingtray-v2x) below.
+> **Used to be called SyncthingTray (v2.x).** v3.0.0 is the same project, with a name that fits what it's for: pausing when you need bandwidth. Existing v2.x installs continue working; see [Migration](#migration-from-syncthingtray-v2x) below.
 
 ## Screenshots
 
@@ -70,7 +70,7 @@ Releases publish a `SHA256SUMS` file alongside the exe. The in-app **Update** bu
 - Windows 11
 - [Syncthing](https://github.com/syncthing/syncthing/releases) — download `syncthing-windows-amd64-*.zip` and extract `syncthing.exe`
 
-> **Note:** This is a lightweight alternative to [Martchus's Syncthing Tray](https://github.com/Martchus/syncthingtray) (Qt-based, ~80 MB) — that one's the established cross-platform Syncthing tray app with built-in file browser and embedded web view. SyncthingPause focuses on the single thing most users actually open the tray for: pausing Syncthing when you need bandwidth.
+> **Note:** SyncthingPause is small on purpose. It focuses on the single thing most users actually open the tray for: pausing Syncthing when you need bandwidth.
 
 ## Setup
 
