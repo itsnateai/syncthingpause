@@ -25,7 +25,7 @@ internal static class Program
 
         // v3.0.0 rename bridge: SyncthingTray.exe (rename predecessor) uses a
         // different single-instance mutex name, so the same-name kill loop
-        // below won't find it. Kill any SyncthingTray instance in our session
+        // below won't find it. Kill any SyncthingTray of ours in our session
         // FIRST so it releases its pause.dat lock before TryMigratePauseDat
         // tries to copy it, and so we don't both fight over syncthing.exe
         // lifecycle. One-time bridge — safe to remove in v4 once the rename
@@ -166,9 +166,13 @@ internal static class Program
     /// can fire <c>File.Copy</c> on a still-locked <c>pause.dat</c>. The retry
     /// backoff in <c>TryMigratePauseDat</c> is the safety net, but the wait
     /// here makes the happy path actually happy.
+    ///
+    /// v3.3.4: only our own old copy. Another developer's Syncthing Tray has the same
+    /// program name, and it used to be closed too.
     /// </summary>
-    private static void KillRenamePredecessor()
+    internal static void KillRenamePredecessor(Func<string, bool>? isOurs = null)
     {
+        isOurs ??= IsRenamePredecessor;
         int currentSession;
         try { currentSession = Process.GetCurrentProcess().SessionId; }
         catch { return; /* if we can't read our own session, abort the bridge */ }
@@ -187,6 +191,7 @@ internal static class Program
                 if (theirSession != currentSession) continue;
                 try
                 {
+                    if (p.MainModule?.FileName is not { } exe || !isOurs(exe)) continue;
                     p.Kill();
                     // Wait up to 2 s for the kernel to release file handles
                     // (mainly pause.dat). Don't propagate WaitForExit failure —
@@ -197,5 +202,15 @@ internal static class Program
                 catch { /* already exiting / Defender hold / elevation mismatch — best effort */ }
             }
         }
+    }
+
+    /// <summary>
+    /// Every SyncthingTray.exe of ours (checked v2.1.0 to v2.3.11) says this in its file details.
+    /// The other developer's says "syncthingtray-qt6-static.exe" or similar.
+    /// </summary>
+    internal static bool IsRenamePredecessor(string exe)
+    {
+        try { return FileVersionInfo.GetVersionInfo(exe).OriginalFilename == "SyncthingTray.dll"; }
+        catch { return false; /* can't tell, so leave it running */ }
     }
 }

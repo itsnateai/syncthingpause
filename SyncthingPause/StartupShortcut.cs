@@ -27,17 +27,53 @@ internal static class StartupShortcut
     /// after <see cref="CleanupRenamePredecessorLnk"/> deletes the old one
     /// (preserves the user's RunOnStartup intent across the rename).
     /// </summary>
-    public static bool LegacyRenamePredecessorLnkExists() => File.Exists(LegacyLnkPath);
+    public static bool LegacyRenamePredecessorLnkExists() => IsRenamePredecessorLnk(LegacyLnkPath);
+
+    /// <summary>
+    /// v3.3.4 — is this shortcut ours? Another developer's Syncthing Tray can have one with the
+    /// same name. Every version of ours wrote this description into it.
+    /// </summary>
+    private static bool IsRenamePredecessorLnk(string lnk)
+    {
+        if (!File.Exists(lnk)) return false;
+        object? shell = null;
+        object? shortcut = null;
+        try
+        {
+            var shellType = Type.GetTypeFromProgID("WScript.Shell");
+            if (shellType is null) return false;
+            shell = Activator.CreateInstance(shellType);
+            shortcut = shellType.InvokeMember(
+                "CreateShortcut",
+                System.Reflection.BindingFlags.InvokeMethod,
+                null, shell, [lnk]);
+            return shortcut?.GetType().InvokeMember("Description",
+                System.Reflection.BindingFlags.GetProperty, null, shortcut, null) as string == "SyncthingTray";
+        }
+        catch (Exception ex)
+        {
+            TrayLog.Warn("Could not read SyncthingTray.lnk, so it stays: " + ex.Message);
+            return false;
+        }
+        finally
+        {
+            if (shortcut is not null)
+                Marshal.ReleaseComObject(shortcut);
+            if (shell is not null)
+                Marshal.ReleaseComObject(shell);
+        }
+    }
 
     /// <summary>
     /// v3.0.0 — delete the rename predecessor's startup shortcut so a parallel
     /// auto-launch of SyncthingTray.exe doesn't fight us over syncthing.exe.
     /// Best-effort: any failure is logged at warn level. Safe to remove in v4.
     /// </summary>
-    public static void CleanupRenamePredecessorLnk()
+    public static void CleanupRenamePredecessorLnk() => CleanupRenamePredecessorLnk(LegacyLnkPath);
+
+    internal static void CleanupRenamePredecessorLnk(string oldLnk)
     {
-        var oldLnk = LegacyLnkPath;
-        if (!File.Exists(oldLnk)) return;
+        if (!IsRenamePredecessorLnk(oldLnk)) return;
         try
         {
             File.Delete(oldLnk);

@@ -4,6 +4,19 @@
 
 All notable changes to SyncthingPause (formerly SyncthingTray, renamed at v3.0.0) are documented here.
 
+## v3.3.4 — 2027-01-01
+
+### Fixed
+- **Other Syncthing Tray apps are left alone.** SyncthingPause used to be called SyncthingTray, and it closed any program with that name at every start, including [Martchus's Syncthing Tray](https://github.com/Martchus/syncthingtray). It also removed any startup shortcut with that name. Now it only does this to its own old version. Sorry if it closed yours.
+- **Settings opens in the middle of the screen.** At 150% display scaling, Save and Apply could open below the taskbar.
+- **Long tray messages are shown in full.** Above 100% scaling the last line could be cut off.
+
+### What's underneath
+
+- **`Program.cs`, `StartupShortcut.cs`**: the old version is recognised by its file details, its shortcut by its description.
+- **`SettingsForm.cs`**: centers after the window has its final size. **`OsdToolTip.cs`**: the text wraps at the width it was measured for.
+- **`SyncthingPause.csproj`**: 3.3.3 → 3.3.4.
+
 ## v3.3.3 — 2026-12-31
 
 ### Fixed
