@@ -4,7 +4,7 @@
 
 All notable changes to SyncthingPause (formerly SyncthingTray, renamed at v3.0.0) are documented here.
 
-## v3.3.5 — Unreleased
+## v3.3.5 — 2027-01-01
 
 ### Fixed
 - **Open Folder always opens the folder.** If a program with the same name sat next to the folder, Windows could start that program instead.
