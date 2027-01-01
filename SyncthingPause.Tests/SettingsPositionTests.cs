@@ -122,6 +122,24 @@ public class SettingsPositionTests
     }
 
     [TestMethod]
+    public void FirstOpen_NoSavedPosition_IsCenteredAtItsFinalSize()
+    {
+        // WinForms centers with the size the window has before Load grows it to fit its cards, so at
+        // 150% on a 1080p screen Save and Apply opened below the taskbar.
+        OnSta(() =>
+        {
+            Theme.Initialize(true);
+            WithForm(ConfigInTempDir(), form =>
+            {
+                var wa = Screen.FromControl(form).WorkingArea;
+                int above = form.Top - wa.Top, below = wa.Bottom - form.Bottom;
+                Assert.IsTrue(above >= 0 && Math.Abs(above - below) <= 2,
+                    $"The window must be centered at its final size: {above}px above it, {below}px below it.");
+            });
+        });
+    }
+
+    [TestMethod]
     public void Close_PersistsMovedPosition_ForNextOpen()
     {
         OnSta(() =>

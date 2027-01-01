@@ -1288,7 +1288,13 @@ internal sealed class SettingsForm : Form
     /// </summary>
     private void RestorePosition()
     {
-        if (!_restoreSavedPos) return;   // no saved position → ctor left StartPosition = CenterScreen
+        if (!_restoreSavedPos)
+        {
+            // CenterScreen used the size from before Load fitted the window to its cards, which at
+            // 150% put Save and Apply below the taskbar. Center again at the final size.
+            CenterOnActiveWorkArea();
+            return;
+        }
         var saved = new Rectangle(_config.WindowX!.Value, _config.WindowY!.Value, Width, Height);
         if (IsTitleBarReachable(saved))
             Location = saved.Location;

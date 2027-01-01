@@ -72,6 +72,23 @@ public class DpiLayoutRegressionTests
         });
     }
 
+    // At 150% the popup was measured for a 600 px wrap while its label still wrapped at 400,
+    // so a long message lost its last line.
+    [TestMethod]
+    public void Popup_LongMessage_IsNotCutOff()
+    {
+        OnSta(() =>
+        {
+            Theme.Initialize(true);
+            using var osd = new OsdToolTip();
+            var label = FindControl<Label>(osd, _ => true)!;
+            label.MaximumSize = new Size(label.MaximumSize.Width * 2 / 3, 0);   // what a 150% screen does to it
+            osd.FitTo("Could not reach Syncthing. Check that it is running, then check the address and the API key in Settings, and try again.");
+            Assert.IsTrue(label.Top + label.PreferredHeight <= osd.ClientSize.Height,
+                $"text ends at {label.Top + label.PreferredHeight}, the popup at {osd.ClientSize.Height}");
+        });
+    }
+
     [TestMethod]
     public void SettingsForm_PrimaryButtonsLiveOutsideTheScrollViewport()
     {

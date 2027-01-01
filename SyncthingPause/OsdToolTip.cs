@@ -84,16 +84,7 @@ internal sealed class OsdToolTip : Form
 
         _hideTimer.Stop();
 
-        _label.Text = text;
-
-        // Size to content. The wrap-width, padding, and screen-edge margin are computed HERE at
-        // runtime — after PerformAutoScale has run — so AutoScaleMode.Dpi never touches them. Route
-        // each through LogicalToDeviceUnits so the OSD grows with the display scale (raw literals
-        // wrap the text too early + under-pad at 150%). The wrap width must track the label's
-        // MaximumSize, which AutoScaleMode DID scale at construction (400 -> 600 at 150%).
-        var textSize = TextRenderer.MeasureText(text, _label.Font,
-            new Size(LogicalToDeviceUnits(400), 0), TextFormatFlags.WordBreak);
-        Size = new Size(textSize.Width + LogicalToDeviceUnits(20), textSize.Height + LogicalToDeviceUnits(16));
+        FitTo(text);
 
         // Position just above the system tray (bottom-right of working area)
         var screen = Screen.PrimaryScreen?.WorkingArea ?? Screen.FromPoint(Cursor.Position).WorkingArea;
@@ -117,6 +108,22 @@ internal sealed class OsdToolTip : Form
 
         _hideTimer.Interval = durationMs;
         _hideTimer.Start();
+    }
+
+    /// <summary>Puts the text in and sizes the popup around it.</summary>
+    internal void FitTo(string text)
+    {
+        _label.Text = text;
+
+        // Size to content. The wrap-width, padding, and screen-edge margin are computed HERE at
+        // runtime — after PerformAutoScale has run — so AutoScaleMode.Dpi never touches them. Route
+        // each through LogicalToDeviceUnits so the OSD grows with the display scale (raw literals
+        // wrap the text too early + under-pad at 150%). The label has to wrap at the same width:
+        // AutoScaleMode doesn't reliably scale its MaximumSize, and then the last line is cut off.
+        var wrap = new Size(LogicalToDeviceUnits(400), 0);
+        _label.MaximumSize = wrap;
+        var textSize = TextRenderer.MeasureText(text, _label.Font, wrap, TextFormatFlags.WordBreak);
+        Size = new Size(textSize.Width + LogicalToDeviceUnits(20), textSize.Height + LogicalToDeviceUnits(16));
     }
 
     private void HideOsd()
